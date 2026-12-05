@@ -25,11 +25,62 @@ To implement MESSAGE AUTHENTICATION CODE(MAC)
 5. Security: The security of the MAC relies on the secret key \( K \) and the strength of the hash function \( H \), ensuring that an attacker cannot forge a valid MAC without knowledge of the key.
 
 ## Program:
+~~~
+#include <stdio.h>
+#include <string.h>
 
+// Hash function H (DJB2)
+unsigned long generateHash(const char *str) {
+    unsigned long hash = 5381;
+    int c;
+    while ((c = *str++)) {
+        hash = ((hash << 5) + hash) + c;
+    }
+    return hash;
+}
+
+// Compute MAC = H(K || M)
+unsigned long computeMAC(const char *key, const char *message) {
+    char combined[256];
+    strcpy(combined, key);
+    strcat(combined, message);
+    return generateHash(combined);
+}
+
+int main() {
+    char key[100], message[100], receivedMsg[100];
+
+    printf("Enter the secret key (K): ");
+    fgets(key, sizeof(key), stdin);
+    key[strcspn(key, "\n")] = '\0';
+
+    printf("Enter the message (M): ");
+    fgets(message, sizeof(message), stdin);
+    message[strcspn(message, "\n")] = '\0';
+
+    unsigned long senderMAC = computeMAC(key, message);
+    printf("Generated MAC (Hex): %lx\n", senderMAC);
+
+    printf("Enter the received message for verification: ");
+    fgets(receivedMsg, sizeof(receivedMsg), stdin);
+    receivedMsg[strcspn(receivedMsg, "\n")] = '\0';
+
+    unsigned long receiverMAC = computeMAC(key, receivedMsg);
+    printf("Computed MAC at Receiver (Hex): %lx\n", receiverMAC);
+
+    if (senderMAC == receiverMAC) {
+        printf("MAC Verified: Message is authentic and unchanged.\n");
+    } else {
+        printf("MAC Verification Failed: Message has been tampered with.\n");
+    }
+
+    return 0;
+}
+~~~
 
 
 ## Output:
-
+<img width="751" height="293" alt="image" src="https://github.com/user-attachments/assets/be1f832b-08f1-4a5e-9321-a72d56a73b8e" />
 
 ## Result:
 The program is executed successfully.
